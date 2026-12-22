@@ -41,3 +41,12 @@ jobs:
           name: Kadrilux-macOS-Universal
           path: release/Kadrilux-macOS-Universal.zip
           if-no-files-found: error
+      - name: Save bundle for troubleshooting if validation fails
+        if: failure()
+        run: ditto -c -k --keepParent release/build/Kadrilux.app inspection.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure() && hashFiles('inspection.zip') != ''
+        with:
+          name: macOS-inspection
+          path: inspection.zip
+          retention-days: 1

@@ -2,7 +2,14 @@
 
 **Kadrilux is a free, open-source alternative to XnView for browsing and organizing local images.** Open a folder, scan thumbnails, check EXIF data and inspect pixels at 100%. Your files stay on your computer. Kadrilux is an independent project licensed under GPL-3.0-or-later.
 
-[Download the Linux preview](https://github.com/sundagy/Kadrilux/releases) · [Руководство на русском](docs/ru.md)
+[**Download 0.5.1 Preview**](https://github.com/sundagy/Kadrilux/releases/tag/v0.5.1-preview.1) · [Руководство на русском](docs/ru.md)
+
+| Platform | Download | Getting started |
+| --- | --- | --- |
+| Windows x64 | [ZIP](https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-Windows-x64.zip) | Extract all files and run `kadrilux.exe`. This preview is unsigned. |
+| macOS 13+ · Apple Silicon and Intel | [Universal ZIP](https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-macOS-Universal.zip) | Move `Kadrilux.app` to Applications. This preview has no Apple notarization. |
+| Linux x86-64 · GNOME and KDE | [Flatpak](https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-x86_64.flatpak) | Follow the [Flatpak instructions](https://github.com/sundagy/Kadrilux/releases/tag/v0.5.1-preview.1). Supports Wayland and X11. |
+| CachyOS x86-64 | [tar.xz](https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-Linux-x86_64-Qt6.12.tar.xz) | Run `bin/kadrilux` with system Qt 6.12 and Exiv2 0.28. |
 
 **English and Russian** are built in. Kadrilux follows the system language by default and falls back to English. Choose **View → Language → English** or **Русский** to switch immediately. The choice is saved across launches. Press Esc to get back to the folder if you opened a single image.
 
@@ -51,7 +58,7 @@ python tests/smoke.py build/Release/kadrilux.exe
 
 Keep the Qt plugins, QML modules and Exiv2 dependencies beside the two executables. The [build workflow](.github/workflows/build.yml) describes development packaging for each target.
 
-### macOS on Apple silicon
+### macOS
 
 Install the Xcode command line tools and Rust, then use Homebrew.
 
@@ -64,7 +71,7 @@ codesign --force --deep --sign - build/Kadrilux.app
 python3 tests/smoke.py build/Kadrilux.app/Contents/MacOS/Kadrilux
 ```
 
-The local signature is for development. Native macOS testing and distribution signing are pending.
+The universal preview includes arm64 and x86_64. It is ad hoc signed for testing and has no Apple notarization. See the [universal build script](packaging/macos-universal.sh) for the release packaging steps.
 
 ## Translations
 

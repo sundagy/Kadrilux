@@ -2,7 +2,14 @@
 
 **Kadrilux — свободная альтернатива XnView с открытым исходным кодом.** Открывайте папки с фотографиями, просматривайте миниатюры, проверяйте EXIF и сортируйте файлы прямо на компьютере. Kadrilux — независимый проект под лицензией GPL-3.0-or-later.
 
-[Скачать тестовую версию для Linux x86-64](https://github.com/sundagy/Kadrilux/releases) · [English](../README.md)
+[**Скачать Kadrilux 0.5.1 Preview**](https://github.com/sundagy/Kadrilux/releases/tag/v0.5.1-preview.1) · [English](../README.md)
+
+| Система | Скачать | Запуск |
+| --- | --- | --- |
+| Windows x64 | [ZIP](https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-Windows-x64.zip) | Распакуйте весь архив и запустите `kadrilux.exe`. Сборка не подписана. |
+| macOS 13+ · Apple Silicon и Intel | [Универсальный ZIP](https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-macOS-Universal.zip) | Перенесите `Kadrilux.app` в «Программы». У приложения тестовая подпись, macOS может заблокировать запуск. |
+| Linux x86-64 · GNOME и KDE | [Flatpak](https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-x86_64.flatpak) | Установите по [инструкции в описании выпуска](https://github.com/sundagy/Kadrilux/releases/tag/v0.5.1-preview.1). Поддерживаются Wayland и X11. |
+| CachyOS x86-64 | [tar.xz](https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-Linux-x86_64-Qt6.12.tar.xz) | Запустите `bin/kadrilux`. Нужны системные библиотеки Qt 6.12 и Exiv2 0.28. |
 
 ## Язык интерфейса
 
@@ -37,4 +44,4 @@
 
 Таблица загружает изображение для предпросмотра только при выборе файла. В списке показаны имя, формат по расширению, размеры в пикселях, объём и время изменения. Разрешение определяется по заголовкам файлов. При сортировке по разрешению проверяется вся отфильтрованная папка.
 
-Для Windows и macOS пока доступны [инструкции по сборке](../README.md). Эта версия предназначена для тестирования. Перед групповыми операциями проверьте выделение и сохраните резервную копию важных фотографий.
+Эта версия предназначена для тестирования. Перед групповыми операциями проверьте выделение и сохраните резервную копию важных фотографий.

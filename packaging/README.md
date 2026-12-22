@@ -19,6 +19,12 @@ flatpak run io.github.sundagy.Kadrilux
 
 The app has read and write access to Pictures for file management. Use the file picker for folders elsewhere. A file shared through a portal may not grant access to its neighbors. The app does not request network access.
 
+## Desktop preview downloads
+
+GitHub Actions build artifacts do not appear in the Assets section of a release automatically. Use the same application commit for every platform. For a universal macOS preview, dispatch [Package macOS release](../.github/workflows/mac-package.yml) with the full commit hash on both Apple Silicon and Intel. Each run produces a ZIP with both architectures and tests the native one.
+
+Attach the reviewed Windows ZIP, universal macOS ZIP, Linux Flatpak, any distribution-specific packages, corresponding sources and `SHA256SUMS` to the release. Preserve the macOS bundle structure and symlinks. Check the published downloads against the checksums without signing in. Run [Test a published desktop ZIP](../.github/workflows/test-download.yml) with the release tag and the local ZIP digest on each supported Windows and Mac architecture. Update the download tables in both guides and the release description.
+
 ## Release checklist
 
 1. Run the tests on X11, Wayland, Windows and macOS. Check filenames containing spaces and non-ASCII characters, the file picker, and a fresh user profile.

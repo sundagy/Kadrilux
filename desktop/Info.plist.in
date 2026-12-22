@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleExecutable</key><string>Kadrilux</string>
+  <key>CFBundleIdentifier</key><string>io.github.sundagy.Kadrilux</string>
+  <key>CFBundleName</key><string>Kadrilux</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>0.5.0</string>
+  <key>CFBundleShortVersionString</key><string>0.5.0</string>
+  <key>CFBundleDevelopmentRegion</key><string>ru</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleDocumentTypes</key><array><dict>
+    <key>CFBundleTypeName</key><string>Image</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>LSHandlerRank</key><string>Alternate</string>
+    <key>LSItemContentTypes</key><array>
+      <string>public.jpeg</string><string>public.png</string><string>public.tiff</string>
+      <string>com.compuserve.gif</string><string>public.svg-image</string>
+      <string>org.webmproject.webp</string><string>com.microsoft.bmp</string>
+    </array>
+  </dict></array>
+</dict></plist>

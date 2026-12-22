@@ -1,0 +1,11 @@
+[package]
+name = "kadrilux-worker"
+version = "0.5.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+rv-core = {path = "../core"}
+image = { version = "0.25", default-features = false, features = ["png","jpeg","webp","gif","bmp","tiff","ico","tga","pnm","qoi"] }
+blake3 = "1"
+tempfile = "3"

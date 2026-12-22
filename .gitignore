@@ -1,0 +1,15 @@
+/build*/
+/target/
+/dist/
+/vendor/
+/.flatpak-builder/
+*.flatpak
+*.zip
+*.exe
+*.dll
+*.dylib
+CMakeUserPresets.json
+.DS_Store
+Thumbs.db
+__pycache__/
+.env

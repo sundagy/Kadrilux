@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.sundagy.Kadrilux</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Kadrilux</name>
+  <summary>Browse image folders and inspect individual pixels</summary>
+  <summary xml:lang="ru">Просматривайте папки с изображениями и изучайте детали снимков</summary>
+  <developer id="io.github.sundagy"><name>Kadrilux contributors</name></developer>
+  <launchable type="desktop-id">io.github.sundagy.Kadrilux.desktop</launchable>
+  <description>
+    <p>Browse local folders in a thumbnail grid or a detailed table with a preview of the selected image. Use pixel zoom, read EXIF metadata or play a slideshow. The interface is currently in Russian.</p>
+    <p xml:lang="ru">Открывайте папки в виде сетки миниатюр или таблицы с предпросмотром выбранного файла. Увеличивайте снимки до отдельных пикселей, изучайте EXIF и запускайте слайд-шоу.</p>
+  </description>
+  <url type="homepage">https://github.com/sundagy/Kadrilux</url>
+  <url type="bugtracker">https://github.com/sundagy/Kadrilux/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Thumbnail grid with the selected image on the right</caption>
+      <caption xml:lang="ru">Сетка миниатюр с предпросмотром справа</caption>
+      <image type="source" width="1200" height="800">https://raw.githubusercontent.com/sundagy/Kadrilux/main/docs/gallery.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>File details and a single preview</caption>
+      <caption xml:lang="ru">Сведения о файлах и выбранное изображение</caption>
+      <image type="source" width="1200" height="800">https://raw.githubusercontent.com/sundagy/Kadrilux/main/docs/details.png</image>
+    </screenshot>
+  </screenshots>
+  <categories><category>Graphics</category><category>Viewer</category><category>Photography</category></categories>
+  <provides><binary>kadrilux</binary></provides>
+  <supports><control>keyboard</control><control>pointing</control></supports>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.5.0" type="development" date="2026-12-22"/></releases>
+</component>

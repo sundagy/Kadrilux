@@ -27,7 +27,9 @@ def smoke(app):
                    QT_FORCE_STDERR_LOGGING='1', RV_STATS='1')
         if sys.platform.startswith('linux') and not env.get('DISPLAY'):
             env['QT_QPA_PLATFORM']='offscreen'
-        p = subprocess.Popen([str(app),str(folder)],env=env)
+        # GUI builds on Windows need explicit handles to capture QML errors.
+        log = tempfile.TemporaryFile()
+        p = subprocess.Popen([str(app),str(folder)],env=env,stdout=log,stderr=log)
         try:
             for _ in range(150):
                 if p.poll() is not None:
@@ -41,6 +43,9 @@ def smoke(app):
             if p.poll() is None:
                 p.terminate()
             p.wait(timeout=10)
+            log.seek(0)
+            sys.stderr.buffer.write(log.read())
+            log.close()
 
 if __name__ == '__main__':
     smoke(Path(sys.argv[1]).resolve(strict=True))

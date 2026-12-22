@@ -2,7 +2,7 @@
 
 The desktop ID is `io.github.sundagy.Kadrilux`. Use the same ID in Qt, desktop files, the application icon, AppStream metadata and the Flatpak manifest. Validate the installed desktop entry and metadata before submission.
 
-## Flatpak
+## Standalone Flatpak
 
 With flatpak-builder, Python 3.11+ and the Flathub remote available, run these commands from the source directory. Keep the build directory outside the checkout.
 
@@ -24,7 +24,7 @@ The app has read and write access to Pictures for file management. Use the file 
 1. Run the tests on X11, Wayland, Windows and macOS. Check filenames containing spaces and non-ASCII characters, the file picker, and a fresh user profile.
 2. Check third-party notices and corresponding source. Sign release artifacts and verify their checksums. On macOS complete signing and notarization with the publisher's identity.
 3. Publish reviewed sources and release assets. Verify homepage and screenshot links in the AppStream file. Test the public checkout in a clean build directory.
-4. For [Flathub submission](https://docs.flathub.org/docs/for-app-authors/submission), generate a pinned manifest with `python3 packaging/flatpak/generate.py /tmp/kadrilux-flathub --commit "$(git rev-parse HEAD)"` at the public release commit. Build the two generated JSON files together, lint, then submit to the Flathub new-pr branch. The local development manifest references a directory and must stay local.
+4. The manifest generator is for standalone builds. Its output includes AI-assisted material and cannot be submitted to Flathub. See the [Flathub requirements](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy) for the manual submission process and required disclosure. AI assistance was used extensively in the code, tests, documentation and packaging.
 5. For [AlternativeTo](https://alternativeto.net/faq/), use the public homepage, a working download link and the screenshots in docs. Only select platforms verified on a native machine.
 
 Suggested listing text

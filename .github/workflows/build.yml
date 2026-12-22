@@ -23,7 +23,10 @@ jobs:
           python3 packaging/flatpak/generate.py "$RUNNER_TEMP/manifest"
           cd "$RUNNER_TEMP"
           flatpak-builder --user --disable-rofiles-fuse --repo=repo out manifest/io.github.sundagy.Kadrilux.json
-          flatpak build-bundle repo "$GITHUB_WORKSPACE/Kadrilux.flatpak" io.github.sundagy.Kadrilux
+          test -f out/files/lib/libexiv2.so.28
+          test -f out/files/share/licenses/io.github.sundagy.Kadrilux/exiv2/COPYING
+          flatpak build --runtime out sh -c 'ldd /app/bin/kadrilux > /tmp/libs && cat /tmp/libs && ! grep -F "not found" /tmp/libs'
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo "$GITHUB_WORKSPACE/Kadrilux.flatpak" io.github.sundagy.Kadrilux
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Kadrilux-Linux-x64
@@ -39,7 +42,7 @@ jobs:
           persist-credentials: false
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06
         with:
-          version: '6.10.2'
+          version: '6.11.3'
           arch: win64_msvc2022_64
           modules: qtimageformats
       - run: cargo test --release --locked
@@ -51,7 +54,10 @@ jobs:
           New-Item -ItemType Directory dist
           Copy-Item build/Release/*.exe,build/Release/*.dll,LICENSE,THIRD_PARTY.md,RUST-NOTICES.txt dist/
           windeployqt --release --qmldir ui dist/kadrilux.exe
-      - run: python tests/smoke.py dist/kadrilux.exe
+      - name: Test deployed QML and worker
+        run: |
+          Remove-Item Env:QT_PLUGIN_PATH,Env:QML2_IMPORT_PATH -ErrorAction SilentlyContinue
+          python tests/smoke.py dist/kadrilux.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Kadrilux-Windows-x64
@@ -59,7 +65,7 @@ jobs:
           if-no-files-found: error
 
   macos:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803

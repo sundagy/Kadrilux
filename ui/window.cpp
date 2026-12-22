@@ -946,6 +946,11 @@ public:
 };
 
 int main(int argc, char **argv) {
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+  // Custom delegates need a style that allows overriding control backgrounds.
+  if (!qEnvironmentVariableIsSet("QT_QUICK_CONTROLS_STYLE"))
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Fusion");
+#endif
   ViewerApplication app(argc, argv);
   app.setApplicationName("Kadrilux");
   app.setDesktopFileName("io.github.sundagy.Kadrilux");

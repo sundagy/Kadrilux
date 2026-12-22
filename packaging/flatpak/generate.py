@@ -1,4 +1,4 @@
-"""Generate offline Cargo inputs and a local or pinned Flathub manifest."""
+"""Generate offline Cargo inputs and a local or pinned standalone Flatpak manifest."""
 from pathlib import Path
 import argparse
 import json
@@ -46,9 +46,13 @@ manifest = {
     "modules":[
         {"name":"exiv2","buildsystem":"cmake-ninja","builddir":True,
          "config-opts":["-DCMAKE_BUILD_TYPE=Release","-DBUILD_SHARED_LIBS=ON",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
             "-DEXIV2_ENABLE_INIH=OFF","-DEXIV2_BUILD_EXIV2_COMMAND=OFF",
             "-DEXIV2_BUILD_SAMPLES=OFF","-DEXIV2_ENABLE_WEBREADY=OFF",
             "-DEXIV2_ENABLE_BROTLI=OFF","-DEXIV2_ENABLE_NLS=OFF"],
+         "post-install":[
+            "install -Dm644 /run/build/exiv2/{0} -t /app/share/licenses/io.github.sundagy.Kadrilux/exiv2".format(name)
+            for name in ("COPYING", "LICENSE.txt")],
          "sources":[{"type":"archive",
             "url":"https://github.com/Exiv2/exiv2/archive/refs/tags/v0.28.9.tar.gz",
             "sha256":"700b76b97695b2fab4ef8c79619c68ae57d09e0c130724791cafbd39e0eb4aef"}]},

@@ -1,0 +1,25 @@
+pkgbase = kadrilux
+	pkgdesc = Open-source alternative to XnView for browsing and organizing local images
+	pkgver = 0.5.1pre1
+	pkgrel = 1
+	url = https://github.com/sundagy/Kadrilux
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = cmake
+	makedepends = ninja
+	makedepends = python
+	makedepends = qt6-tools
+	depends = exiv2>=0.28
+	depends = glibc
+	depends = libgcc
+	depends = libglvnd
+	depends = libstdc++
+	depends = qt6-base>=6.8
+	depends = qt6-declarative
+	depends = qt6-imageformats
+	depends = qt6-svg
+	source = https://github.com/sundagy/Kadrilux/releases/download/v0.5.1-preview.1/Kadrilux-0.5.1-sources.tar.gz
+	sha256sums = 3cbc7db7f0605a9b23062afe2037199d208f0f05c6adb28379f49e3078e14ba5
+
+pkgname = kadrilux

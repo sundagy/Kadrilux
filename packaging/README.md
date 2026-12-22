@@ -2,6 +2,21 @@
 
 The desktop ID is `io.github.sundagy.Kadrilux`. Use the same ID in Qt, desktop files, the application icon, AppStream metadata and the Flatpak manifest. Validate the installed desktop entry and metadata before submission.
 
+## Arch Linux and CachyOS
+
+The [PKGBUILD](arch/PKGBUILD) builds the pinned public preview using the system Qt and Exiv2 libraries. It checks the source archive and each bundled Rust crate against the lockfile. The recipe runs the Rust tests and starts the viewer offscreen to test thumbnail generation.
+
+Install the Arch build tools (`base-devel`) first. Run the following in a disposable build directory as an ordinary user. Review the recipe before running it. The `-s` option asks pacman to install any missing build dependencies.
+
+```sh
+work=$(mktemp -d)
+cp packaging/arch/PKGBUILD "$work/"
+(cd "$work" && makepkg -s)
+ls "$work"/*.pkg.tar.zst
+```
+
+This recipe can be built locally without a package repository. Its presence here does not indicate inclusion in AUR or CachyOS. When updating a release, regenerate `.SRCINFO` with `makepkg --printsrcinfo > .SRCINFO` from the recipe directory.
+
 ## Standalone Flatpak
 
 With flatpak-builder, Python 3.11+ and the Flathub remote available, run these commands from the source directory. Keep the build directory outside the checkout.

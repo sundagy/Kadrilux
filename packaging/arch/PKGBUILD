@@ -1,0 +1,65 @@
+pkgname=kadrilux
+pkgver=0.5.1pre1
+pkgrel=1
+pkgdesc='Open-source alternative to XnView for browsing and organizing local images'
+arch=('x86_64')
+url='https://github.com/sundagy/Kadrilux'
+license=('GPL-3.0-or-later')
+depends=('exiv2>=0.28' 'glibc' 'libgcc' 'libglvnd' 'libstdc++'
+         'qt6-base>=6.8' 'qt6-declarative' 'qt6-imageformats' 'qt6-svg')
+makedepends=('cargo' 'cmake' 'ninja' 'python' 'qt6-tools')
+_version=${pkgver%pre*}
+_tag=v${_version}-preview.${pkgver##*pre}
+source=("$url/releases/download/$_tag/Kadrilux-$_version-sources.tar.gz")
+sha256sums=('3cbc7db7f0605a9b23062afe2037199d208f0f05c6adb28379f49e3078e14ba5')
+
+prepare() {
+    cd "Kadrilux-$_version"
+    # The release includes the locked .crate archives. Use them without a registry.
+    mkdir -p .cargo vendor
+    cat > .cargo/config.toml <<'CONFIG'
+[source.crates-io]
+replace-with = "vendored"
+[source.vendored]
+directory = "vendor"
+[net]
+offline = true
+CONFIG
+    python - <<'PY'
+from pathlib import Path
+import hashlib, json, tarfile, tomllib
+
+for crate in tomllib.loads(Path('Cargo.lock').read_text())['package']:
+    if 'source' not in crate:
+        continue
+    name = f"{crate['name']}-{crate['version']}"
+    archive = Path('sources', name + '.crate')
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    if digest != crate['checksum']:
+        raise SystemExit(f'Checksum mismatch for {name}')
+    with tarfile.open(archive) as tar:
+        tar.extractall('vendor', filter='data')
+    Path('vendor', name, '.cargo-checksum.json').write_text(
+        json.dumps({'package': digest, 'files': {}}))
+PY
+}
+
+build() {
+    local -x RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$srcdir=/usr/src/debug/$pkgname"
+    cd "Kadrilux-$_version"
+    cmake -S . -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+}
+
+check() {
+    local -x RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$srcdir=/usr/src/debug/$pkgname"
+    cd "Kadrilux-$_version"
+    cargo test --locked --offline --release --target-dir build/cargo
+    QT_QPA_PLATFORM=offscreen python tests/smoke.py build/kadrilux
+}
+
+package() {
+    cd "Kadrilux-$_version"
+    DESTDIR="$pkgdir" cmake --install build
+}

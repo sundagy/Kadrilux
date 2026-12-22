@@ -1,0 +1,72 @@
+name: Test a published desktop ZIP
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+      sha256:
+        description: Expected SHA-256 of the published ZIP
+        required: true
+      runner:
+        type: choice
+        description: Native platform
+        options:
+          - windows-2025
+          - macos-15
+          - macos-15-intel
+          - macos-26
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the release without installing Qt or Exiv2
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; else py=python3; fi
+          "$py" - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import re
+          import shutil
+          import sys
+          import urllib.request
+
+          tag = os.environ["TAG"]
+          version = re.fullmatch(r"v(\d+\.\d+\.\d+)(?:-[\w.-]+)?", tag)
+          if not version:
+              sys.exit("Invalid release tag")
+          platform = "Windows-x64" if sys.platform == "win32" else "macOS-Universal"
+          name = f"Kadrilux-{version[1]}-{platform}.zip"
+          url = f"https://github.com/${{ github.repository }}/releases/download/{tag}/{name}"
+          with urllib.request.urlopen(url, timeout=90) as response, open("package.zip", "wb") as out:
+              shutil.copyfileobj(response, out)
+          digest = hashlib.sha256(Path("package.zip").read_bytes()).hexdigest()
+          print(name, digest)
+          if digest != os.environ["EXPECTED"]:
+              sys.exit("Unexpected download checksum")
+          PY
+      - name: Test Windows from the extracted ZIP
+        if: runner.os == 'Windows'
+        run: |
+          Expand-Archive package.zip -DestinationPath unpacked
+          $app = Get-ChildItem unpacked -Filter kadrilux.exe -File -Recurse
+          python tests/smoke.py $app.FullName
+      - name: Check the Mac signature and launch the extracted app
+        if: runner.os == 'macOS'
+        run: |
+          ditto -x -k package.zip unpacked
+          codesign --verify --deep --strict unpacked/Kadrilux.app
+          uname -m
+          python3 tests/smoke.py unpacked/Kadrilux.app/Contents/MacOS/Kadrilux

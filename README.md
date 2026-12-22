@@ -2,6 +2,8 @@
 
 A local image viewer with a Rust thumbnail worker and a Qt Quick desktop interface. The interface is currently in Russian. [Руководство на русском](docs/ru.md)
 
+**[Download the Linux x86-64 preview](https://github.com/sundagy/Kadrilux/releases/tag/v0.5.0-preview.1)** · Standalone Flatpak, installation instructions and SHA-256 checksums. Windows and macOS builds are experimental.
+
 ![Thumbnail grid and right-hand preview](docs/gallery.png)
 
 Choose a grid for visual browsing or a sortable table for large folders. Both keep the current selection and show the selected image on the right. Table mode skips thumbnails and neighbor preloading. The table still reads file properties and image dimensions.

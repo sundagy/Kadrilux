@@ -1,5 +1,6 @@
 #pragma once
 #include "fileidentity.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -39,26 +40,33 @@ struct FileTarget {
           name.endsWith('.')
 #endif
       )
-        return "Укажите имя файла без пути и без точки в начале.";
+        return QCoreApplication::translate(
+            "FileOps", "Enter a file name without a path or a leading dot.");
       destination = original.dir().filePath(name);
     } else if (action == "copy" || action == "move") {
       if (!folder.isLocalFile() || !QFileInfo(folder.toLocalFile()).isDir())
-        return "Выберите доступную локальную папку.";
+        return QCoreApplication::translate(
+            "FileOps", "Choose an accessible local folder.");
       destination = QDir(folder.toLocalFile()).filePath(original.fileName());
       if (destination == path)
-        return "Выбрана исходная папка.";
+        return QCoreApplication::translate(
+            "FileOps", "The destination is the source folder.");
     } else if (action != "trash") {
-      return "Неизвестная операция.";
+      return QCoreApplication::translate("FileOps", "Unknown operation.");
     }
 
     if (!destination.isEmpty() && destination != path) {
       QFileInfo target(destination);
       if (target.exists() || target.isSymLink())
-        return "Такое имя уже занято. Выберите другое имя или папку.\n" +
+        return QCoreApplication::translate("FileOps",
+                                           "That name is already in use. "
+                                           "Choose another name or folder.\n") +
                destination;
     }
     if (!unchanged())
-      return "Файл изменился или больше недоступен. Выберите его заново.";
+      return QCoreApplication::translate(
+          "FileOps",
+          "The file changed or is no longer available. Select it again.");
 
     return {};
   }
@@ -78,15 +86,20 @@ struct FileTarget {
       const auto data =
           QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
       if (data.isEmpty() || !QDir().mkpath(data))
-        return "Не удалось открыть папку данных для корзины.";
+        return QCoreApplication::translate(
+            "FileOps", "Could not open the trash data folder.");
       if (!source.moveToTrash())
-        return "Не удалось переместить файл в корзину.\n" +
+        return QCoreApplication::translate(
+                   "FileOps", "Could not move the file to the trash.\n") +
                source.errorString();
     } else if (action == "copy") {
       if (!source.copy(destination))
-        return "Не удалось скопировать файл.\n" + source.errorString();
+        return QCoreApplication::translate("FileOps",
+                                           "Could not copy the file.\n") +
+               source.errorString();
     } else if (!source.rename(destination)) {
-      return "Не удалось переименовать или переместить файл.\n" +
+      return QCoreApplication::translate(
+                 "FileOps", "Could not rename or move the file.\n") +
              source.errorString();
     }
     return {};
@@ -139,10 +152,14 @@ struct FileBatch {
           item.check(action, folder,
                      action == "rename" ? nextName(name, i) : QString(), dest);
       if (result.error.isEmpty() && !dest.isEmpty() && planned.contains(dest))
-        result.error = "Одинаковое имя у нескольких файлов.\n" + dest;
+        result.error =
+            QCoreApplication::translate(
+                "FileOps", "Multiple files would have the same name.\n") +
+            dest;
       if (!result.error.isEmpty()) {
         if (items.size() > 1)
-          result.error = "Файлы не изменены. " +
+          result.error = QCoreApplication::translate(
+                             "FileOps", "No files were changed. ") +
                          QFileInfo(item.path).fileName() + "\n" + result.error;
         return result;
       }
@@ -159,7 +176,8 @@ struct FileBatch {
                    action == "rename" ? nextName(name, i) : QString(), dest);
       if (!result.error.isEmpty()) {
         if (items.size() > 1)
-          result.error = QString("Выполнено %1 из %2. Остановка на файле %3\n")
+          result.error = QCoreApplication::translate(
+                             "FileOps", "Completed %1 of %2. Stopped at %3\n")
                              .arg(i)
                              .arg(items.size())
                              .arg(QFileInfo(item.path).fileName()) +

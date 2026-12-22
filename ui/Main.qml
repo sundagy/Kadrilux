@@ -36,7 +36,7 @@ Window {
     // A transient tool window leaves KWin's saved geometry for the main window intact.
     Window {
         id: presentation
-        title: "Kadrilux · На весь экран"
+        title: qsTr("Kadrilux · Full screen")
         flags: Qt.Tool | Qt.FramelessWindowHint
         transientParent: win
         screen: win.screen
@@ -168,6 +168,15 @@ Window {
     palette.toolTipText: textColor
     title: "Kadrilux"
     required property var catalog
+    required property var languages
+    Connections {
+        target: win.languages
+        function onChoiceChanged() {
+            if (win.infoOpen) pane.inspect()
+            win.folderNotice = ""
+            if (!fileActions.busy) fileActions.status = ""
+        }
+    }
     required property string initialFile
     property url location
     property string errorMessage: ""
@@ -211,7 +220,9 @@ Window {
     }
     FolderDialog {
         id: chooser
-        title: "Открыть папку"
+        title: qsTr("Open folder")
+        acceptLabel: qsTr("Open")
+        rejectLabel: qsTr("Cancel")
         onAccepted: win.catalog.scan(selectedFolder)
     }
     Connections {
@@ -372,7 +383,7 @@ Window {
                 id: openFolder
                 anchors.left: statusMark.right; anchors.leftMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
-                label: "Открыть папку"; hint: "Ctrl+O"
+                label: qsTr("Open folder"); hint: "Ctrl+O"
                 onPressed: { chooser.currentFolder = win.location; chooser.open() }
             }
             Chip {
@@ -381,8 +392,8 @@ Window {
                 enabled: win.ready
                 anchors.left: openFolder.right; anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
-                label: win.catalog.filter.length ? "Вид · " + win.fileCount + " из " + win.catalog.totalCount + " ▾" : "Вид ▾"
-                hint: "Сетка или таблица, сортировка и фильтр"
+                label: win.catalog.filter.length ? qsTr("View · %1 of %2 ▾").arg(win.fileCount).arg(win.catalog.totalCount) : qsTr("View ▾")
+                hint: qsTr("Grid or table, sorting and filters")
                 primary: gridOptions.visible || win.catalog.filter.length > 0
                 onPressed: gridOptions.open()
             }
@@ -391,7 +402,7 @@ Window {
                 visible: !win.viewing
                 anchors.left: gridButton.right; anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
-                label: "Папки"; hint: "Панель папок · F9"
+                label: qsTr("Folders"); hint: qsTr("Folder panel · F9")
                 primary: preferences.foldersOpen
                 onPressed: win.toggleFolders()
             }
@@ -400,10 +411,10 @@ Window {
                 anchors.left: folderButton.visible ? folderButton.right : openFolder.right
                 anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
-                label: win.width >= 1050 ? "Слайд-шоу ▾" : "▷"
+                label: win.width >= 1050 ? qsTr("Slideshow ▾") : "▷"
                 enabled: win.canPlay
                 primary: slideOptions.visible
-                hint: "Слайд-шоу · F8"
+                hint: qsTr("Slideshow · F8")
                 onPressed: slideOptions.open()
             }
             SlideOptions {
@@ -419,6 +430,8 @@ Window {
                 x: gridButton.x; y: header.height + 2
                 catalog: win.catalog
                 settings: preferences
+                languages: win.languages
+                windowHeight: win.height
                 columns: grid.columns
             }
             LabelText {
@@ -427,7 +440,7 @@ Window {
                 anchors.right: tools.left; anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 text: win.errorMessage || win.folderNotice || fileActions.status ||
-                      (win.catalog.selectionCount > 1 ? "Выбрано файлов — " + win.catalog.selectionCount :
+                      (win.catalog.selectionCount > 1 ? qsTr("Files selected — %1").arg(win.catalog.selectionCount) :
                        win.current ? win.directory + "  /  " + win.current.name : win.directory)
                 elide: Text.ElideMiddle
                 font.pixelSize: 14
@@ -438,7 +451,7 @@ Window {
                 anchors.right: parent.right; anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 5
-                Chip { label: "←"; hint: win.inTable ? "Предыдущий файл · ↑" : "Предыдущий файл · PgUp"; enabled: win.idx>0; onPressed: win.select(win.idx-1) }
+                Chip { label: "←"; hint: win.inTable ? qsTr("Previous file · ↑") : qsTr("Previous file · PgUp"); enabled: win.idx>0; onPressed: win.select(win.idx-1) }
                 LabelText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: win.current ? (win.idx+1)+" / "+win.fileCount : "0 / 0"
@@ -446,35 +459,35 @@ Window {
                     horizontalAlignment: Text.AlignHCenter
                     width: Math.max(62, 24 + win.fileCount.toString().length * 17)
                 }
-                Chip { label: "→"; hint: win.inTable ? "Следующий файл · ↓" : "Следующий файл · PgDn"; enabled: win.idx+1<win.fileCount; onPressed: win.select(win.idx+1) }
+                Chip { label: "→"; hint: win.inTable ? qsTr("Next file · ↓") : qsTr("Next file · PgDn"); enabled: win.idx+1<win.fileCount; onPressed: win.select(win.idx+1) }
                 Item { width: 3; height: 1 }
                 Chip {
                     visible: pane.animated
                     label: pane.running ? "Ⅱ" : "▶"
-                    hint: pane.running ? "Пауза · Пробел" : "Воспроизвести · Пробел"
+                    hint: pane.running ? qsTr("Pause · Space") : qsTr("Play · Space")
                     onPressed: pane.togglePlayback()
                 }
-                Chip { label: "↶"; hint: "Повернуть влево · Shift+R"; enabled: !!win.current; onPressed: pane.rotateBy(-1) }
-                Chip { label: "↷"; hint: "Повернуть вправо · R"; enabled: !!win.current; onPressed: pane.rotateBy(1) }
-                Chip { visible: win.viewing; label: "−"; hint: "Уменьшить · −"; onPressed: pane.zoomBy(-1) }
+                Chip { label: "↶"; hint: qsTr("Rotate left · Shift+R"); enabled: !!win.current; onPressed: pane.rotateBy(-1) }
+                Chip { label: "↷"; hint: qsTr("Rotate right · R"); enabled: !!win.current; onPressed: pane.rotateBy(1) }
+                Chip { visible: win.viewing; label: "−"; hint: qsTr("Zoom out · −"); onPressed: pane.zoomBy(-1) }
                 Chip {
                     visible: win.viewing
-                    label: pane.fitted ? "100 %" : "Вписать"
+                    label: pane.fitted ? "100 %" : qsTr("Fit")
                     width: 82
-                    hint: pane.fitted ? "Исходный размер · Num * или 1" : "Вписать в окно · 0"
+                    hint: pane.fitted ? qsTr("Actual size · Num * or 1") : qsTr("Fit to window · 0")
                     onPressed: pane.reset(pane.fitted)
                 }
-                Chip { visible: win.viewing; label: "+"; hint: "Увеличить · +"; onPressed: pane.zoomBy(1) }
+                Chip { visible: win.viewing; label: "+"; hint: qsTr("Zoom in · +"); onPressed: pane.zoomBy(1) }
                 Chip {
-                    label: "ⓘ"; hint: "Свойства и EXIF · I"
+                    label: "ⓘ"; hint: qsTr("Properties and EXIF · I")
                     enabled: !!win.current; primary: win.infoOpen
                     onPressed: win.infoOpen = !win.infoOpen
                 }
-                Chip { label: "⛶"; hint: "На весь экран · F11"; enabled: !!win.current; onPressed: win.toggleFullscreen() }
+                Chip { label: "⛶"; hint: qsTr("Full screen · F11"); enabled: !!win.current; onPressed: win.toggleFullscreen() }
                 Chip {
                     primary: true; enabled: !!win.current
-                    label: win.viewing ? (preferences.tableMode ? "Таблица" : "Сетка") : "Просмотр"
-                    hint: win.viewing ? "Вернуться к файлам · Esc" : "Открыть кадр · Enter"
+                    label: win.viewing ? (preferences.tableMode ? qsTr("Table") : qsTr("Grid")) : qsTr("View image")
+                    hint: win.viewing ? qsTr("Back to files · Esc") : qsTr("Open image · Enter")
                     onPressed: win.view(!win.viewing)
                 }
             }
@@ -597,7 +610,7 @@ Window {
                         }
                         LabelText {
                             anchors.centerIn: thumb
-                            text: "Ошибка чтения"
+                            text: qsTr("Read error")
                             visible: thumb.status === Image.Error
                             color: card.selected ? win.lightText : win.textColor
                         }
@@ -687,10 +700,10 @@ Window {
                     anchors.centerIn: parent
                     visible: pane.failed
                     color: win.lightText
-                    text: "Файл не удалось открыть"
+                    text: qsTr("Could not open this file")
                 }
             }
-            LabelText { anchors.centerIn: parent; visible: !win.current; text: !win.ready ? "Читаю папку…" : win.catalog.filter.length ? "Нет совпадений. Измените фильтр в меню «Вид»." : "В этой папке нет поддерживаемых изображений" }
+            LabelText { anchors.centerIn: parent; visible: !win.current; text: !win.ready ? qsTr("Reading folder…") : win.catalog.filter.length ? qsTr("No matches. Change the filter in the View menu.") : qsTr("No supported images in this folder") }
         }
     }
     component ViewerKey: Shortcut {

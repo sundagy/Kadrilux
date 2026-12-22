@@ -16,7 +16,7 @@ Rectangle {
     }
     Caption {
         x: 16; y: 13
-        text: "Свойства"
+        text: qsTr("Properties")
         font.pixelSize: 16
         font.weight: Font.DemiBold
     }
@@ -69,6 +69,6 @@ Rectangle {
     Caption {
         anchors.centerIn: parent
         visible: !panel.rows.length
-        text: "Читаю данные…"
+        text: qsTr("Reading metadata…")
     }
 }

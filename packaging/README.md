@@ -29,4 +29,4 @@ The app has read and write access to Pictures for file management. Use the file 
 
 Suggested listing text
 
-> Kadrilux is a local image viewer for browsing folders, comparing image dimensions and checking individual pixels. Choose a grid of thumbnails or a sortable file table with a single preview. View EXIF data, play slideshows and organize selections without importing a photo library. The current interface is in Russian.
+> Kadrilux is a free, open-source alternative to XnView for browsing and organizing local images. Choose a grid of thumbnails or a sortable file table with a single preview. View EXIF data, play slideshows and organize selections without importing a photo library. Switch between English and Russian without restarting.

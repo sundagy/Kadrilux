@@ -75,11 +75,11 @@ Rectangle {
     Row {
         id: columnHeaders
         x: -list.contentX
-        Heading { title: "Имя файла"; sortKey: 0; width: table.nameWidth }
-        Heading { title: "Формат"; sortKey: 4; width: table.formatWidth }
-        Heading { title: "Разрешение"; sortKey: 3; width: table.pixelWidth }
-        Heading { title: table.compact ? "Размер" : "Размер файла"; sortKey: 2; width: table.sizeWidth }
-        Heading { title: "Дата изменения"; sortKey: 1; width: table.dateWidth }
+        Heading { title: qsTr("File name"); sortKey: 0; width: table.nameWidth }
+        Heading { title: qsTr("Format"); sortKey: 4; width: table.formatWidth }
+        Heading { title: qsTr("Resolution"); sortKey: 3; width: table.pixelWidth }
+        Heading { title: table.compact ? qsTr("Size") : qsTr("File size"); sortKey: 2; width: table.sizeWidth }
+        Heading { title: qsTr("Date modified"); sortKey: 1; width: table.dateWidth }
     }
     Rectangle {
         visible: table.needsVertical
@@ -132,6 +132,10 @@ Rectangle {
                 token = table.catalog.requestRow(fileUrl)
             }
             Component.onCompleted: load()
+            Connections {
+                target: table.viewer.languages
+                function onChoiceChanged() { entry.load() }
+            }
             Component.onDestruction: if (token && table.catalog) table.catalog.cancelRow(token)
             Connections {
                 target: table.catalog

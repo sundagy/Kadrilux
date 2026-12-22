@@ -81,29 +81,29 @@ Rectangle {
     Row {
         x: 7; y: 6; spacing: 3
         Tool {
-            glyph: "←"; hint: "Назад · Alt+←"
+            glyph: "←"; hint: qsTr("Back · Alt+←")
             enabled: panel.ready && panel.nav.back
             onClicked: panel.catalog.travel(-1)
         }
         Tool {
-            glyph: "→"; hint: "Вперёд · Alt+→"
+            glyph: "→"; hint: qsTr("Forward · Alt+→")
             enabled: panel.ready && panel.nav.forward
             onClicked: panel.catalog.travel(1)
         }
         Tool {
-            glyph: "↑"; hint: "На уровень выше · Alt+↑"
+            glyph: "↑"; hint: qsTr("Up one level · Alt+↑")
             enabled: panel.ready && panel.currentPath !== "/"
             onClicked: panel.open(panel.nav.parentPath)
         }
         Tool {
-            glyph: "⌂"; hint: "Домашняя папка · Alt+Home"
+            glyph: "⌂"; hint: qsTr("Home folder · Alt+Home")
             enabled: panel.ready
             onClicked: panel.open(panel.nav.home)
         }
     }
     Tool {
         anchors.right: parent.right; anchors.rightMargin: 7; y: 6
-        glyph: "×"; hint: "Скрыть панель · F9"
+        glyph: "×"; hint: qsTr("Hide panel · F9")
         onClicked: panel.closeRequested()
     }
     Rectangle {
@@ -127,13 +127,13 @@ Rectangle {
         Tool {
             anchors.right: parent.right; anchors.rightMargin: 2; y: 3
             glyph: panel.pinned ? "★" : "☆"
-            hint: (panel.pinned ? "Убрать из избранного" : "Добавить в избранное") + " · Ctrl+D"
+            hint: (panel.pinned ? qsTr("Remove from favorites") : qsTr("Add to favorites")) + " · Ctrl+D"
             enabled: panel.ready && !!panel.currentPath
             onClicked: panel.catalog.setFavorite(panel.currentPath, !panel.pinned)
         }
     }
     Caption {
-        x: 13; y: 80; height: 28; text: "Избранное"
+        x: 13; y: 80; height: 28; text: qsTr("Favorites")
         font.weight: Font.DemiBold
     }
     ListView {
@@ -148,7 +148,7 @@ Rectangle {
             x: 6; height: 30; width: parent.width-10
             visible: !bookmarks.count
             font.pixelSize: 12; color: "#555555"
-            text: "☆  Добавьте папку выше"
+            text: qsTr("☆  Add the folder above")
         }
         delegate: Rectangle {
             id: mark
@@ -169,7 +169,7 @@ Rectangle {
             }
             Tool {
                 anchors.right: parent.right; y: 1
-                glyph: "×"; hint: "Убрать из избранного"
+                glyph: "×"; hint: qsTr("Remove from favorites")
                 onClicked: panel.catalog.setFavorite(mark.modelData, false)
             }
         }
@@ -178,7 +178,7 @@ Rectangle {
     Caption {
         id: heading
         x: 13; y: bookmarks.y+bookmarks.height+10; height: 30
-        text: panel.historyOpen ? "История" : "Папки"; font.weight: Font.DemiBold
+        text: panel.historyOpen ? qsTr("History") : qsTr("Folders"); font.weight: Font.DemiBold
     }
     Rectangle {
         anchors.right: parent.right; anchors.rightMargin: 8
@@ -187,7 +187,7 @@ Rectangle {
         color: switcher.containsMouse ? "#f5f5f5" : "#cfcfcf"
         Caption {
             anchors.centerIn: parent
-            text: panel.historyOpen ? "К папкам" : "История"
+            text: panel.historyOpen ? qsTr("Show folders") : qsTr("History")
             font.pixelSize: 12
         }
         MouseArea {

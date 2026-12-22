@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
-project(Kadrilux VERSION 0.5.0 LANGUAGES CXX)
+project(Kadrilux VERSION 0.5.1 LANGUAGES CXX)
 include(GNUInstallDirs)
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Qml QuickControls2 Svg)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Qml QuickControls2 Svg LinguistTools)
 find_package(exiv2 CONFIG REQUIRED)
 if(exiv2_VERSION VERSION_LESS 0.28)
     message(FATAL_ERROR "Exiv2 0.28 or newer is required")
@@ -31,6 +31,9 @@ else()
 endif()
 file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" ui/*.qml)
 qt_add_resources(kadrilux "assets" PREFIX "/" FILES ${qml_files} desktop/Kadrilux.svg)
+qt_add_lrelease(TS_FILES i18n/kadrilux_ru.ts QM_FILES_OUTPUT_VARIABLE translations)
+qt_add_resources(kadrilux "translations" PREFIX "/i18n"
+    BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${translations})
 add_dependencies(kadrilux worker)
 # Copy on worker-only rebuilds as well as when the GUI is relinked.
 add_custom_target(bundle_worker ALL

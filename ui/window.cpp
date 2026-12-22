@@ -15,10 +15,61 @@
 #include <QPointer>
 #include <QProcess>
 #include <QQmlApplicationEngine>
+#include <QSettings>
+#include <QTranslator>
 #include <QUrl>
 #include <QWindow>
 #include <atomic>
 #include <memory>
+
+class Languages final : public QObject {
+  Q_OBJECT
+  Q_PROPERTY(QString choice READ choice WRITE setChoice NOTIFY choiceChanged)
+  QSettings settings{
+      QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) +
+          "/Kadrilux/language.ini",
+      QSettings::IniFormat};
+  QTranslator russian;
+  QString selection;
+  QLocale current{QLocale::English, QLocale::UnitedStates};
+
+public:
+  Languages() {
+    if (!russian.load(":/i18n/kadrilux_ru.qm"))
+      qWarning("Cannot load the Russian translation");
+    setChoice(settings.value("language", "system").toString());
+  }
+  QString choice() const { return selection; }
+  QLocale locale() const { return current; }
+
+  void setChoice(QString code) {
+    if (code != "ru" && code != "en")
+      code = "system";
+    if (selection == code)
+      return;
+    if (!selection.isEmpty()) {
+      settings.setValue("language", code);
+      settings.sync();
+    }
+    selection = code;
+    const auto system = QLocale::system().uiLanguages().value(0);
+    const bool useRussian =
+        code == "ru" || (code == "system" && system.section('-', 0, 0) == "ru");
+    if (useRussian != (current.language() == QLocale::Russian)) {
+      if (useRussian) {
+        current = QLocale(QLocale::Russian);
+        QCoreApplication::installTranslator(&russian);
+      } else {
+        current = QLocale(QLocale::English, QLocale::UnitedStates);
+        QCoreApplication::removeTranslator(&russian);
+      }
+    }
+    emit choiceChanged();
+  }
+
+signals:
+  void choiceChanged();
+};
 
 class Catalog final : public QAbstractListModel {
   Q_OBJECT
@@ -29,6 +80,7 @@ class Catalog final : public QAbstractListModel {
   Q_PROPERTY(QStringList filter READ filter NOTIFY optionsChanged)
   Q_PROPERTY(int totalCount READ totalCount NOTIFY optionsChanged)
   Q_PROPERTY(bool sorting MEMBER sorting NOTIFY sortingChanged)
+  const Languages &languages;
   GridOrder order;
   QThreadPool sorter;
   std::atomic<int> sortGeneration{0};
@@ -265,7 +317,8 @@ class Catalog final : public QAbstractListModel {
       if (reload)
         emit refreshed();
       if (!watching)
-        emit problem("Автообновление папки недоступно. Нажмите F5.");
+        emit problem(tr(
+            "Automatic folder updates are unavailable. Press F5 to refresh."));
       if (!changes.dirty.isEmpty() || changes.overflow)
         changes.timer.start();
     }
@@ -413,7 +466,8 @@ class Catalog final : public QAbstractListModel {
   }
 
 public:
-  explicit Catalog(FrameProvider &provider) : frames(provider) {
+  Catalog(FrameProvider &provider, const Languages &translations)
+      : languages(translations), frames(provider) {
     sorter.setMaxThreadCount(1);
     sorter.setThreadPriority(QThread::LowPriority);
     tableReader.setMaxThreadCount(1);
@@ -435,7 +489,7 @@ public:
     connect(&process, &QProcess::errorOccurred, this,
             [this] { emit problem(process.errorString()); });
     connect(&process, &QProcess::finished, this,
-            [this] { emit problem("Обработчик изображений остановлен"); });
+            [this] { emit problem(tr("The image worker stopped")); });
     auto executable =
         QCoreApplication::applicationDirPath() + "/kadrilux-worker";
 #ifdef Q_OS_WIN
@@ -644,7 +698,7 @@ public:
     QPainter painter(&badge);
     painter.setPen(Qt::white);
     painter.drawText(badge.rect(), Qt::AlignCenter,
-                     QString("Файлов  %1").arg(urls.size()));
+                     tr("Files  %1").arg(urls.size()));
     painter.end();
     drag->setPixmap(badge);
     drag->setHotSpot({-12, -12});
@@ -656,13 +710,13 @@ public:
   }
   Q_INVOKABLE QString acceptDrop(const QList<QUrl> &urls, bool copy) {
     if (dragging || scanning || fileBusy || urls.isEmpty())
-      return "Дождитесь окончания операции.";
+      return tr("Wait for the current operation to finish.");
     QList<QByteArray> paths;
     QString dir;
     QSet<QByteArray> seen;
     for (const auto &url : urls) {
       if (!url.isLocalFile())
-        return "Поддерживаются только локальные пути.";
+        return tr("Only local paths are supported.");
       const QFileInfo f(url.toLocalFile());
       if (!copy && urls.size() == 1 && f.isDir()) {
         droppedFolder = true;
@@ -671,14 +725,14 @@ public:
       }
       if (!f.isFile() || f.isSymLink() || f.isHidden() ||
           !extensions.contains(f.suffix().toLower().toUtf8()))
-        return "Выберите поддерживаемые изображения или откройте одну папку.";
+        return tr("Choose supported images or open a single folder.");
       const auto parent = f.canonicalPath();
       if (!copy && !dir.isEmpty() && dir != parent)
-        return "Для открытия группы выберите файлы из одной папки.";
+        return tr("Choose files from the same folder to open them together.");
       dir = parent;
       const auto path = encodePath(f.canonicalFilePath());
       if (path.isEmpty())
-        return "Файл больше недоступен.";
+        return tr("The file is no longer available.");
       if (!seen.contains(path))
         paths.append(path);
       seen.insert(path);
@@ -686,7 +740,7 @@ public:
     if (copy) {
       const auto names = targets.capture(paths);
       if (names.isEmpty())
-        return "Не удалось прочитать файлы.";
+        return tr("Could not read the files.");
       emit importReady(names);
     } else {
       scan(local(paths.first()));
@@ -706,10 +760,11 @@ public:
     const int id = ++rowRequest;
     auto cancelled = std::make_shared<std::atomic_bool>(false);
     pendingRows.insert(id, cancelled);
-    tableReader.start([this, id, cancelled, path = file.toLocalFile()] {
+    tableReader.start([this, id, cancelled, path = file.toLocalFile(),
+                       locale = languages.locale()] {
       if (cancelled->load())
         return;
-      const auto values = Metadata::tableRow(path);
+      const auto values = Metadata::tableRow(path, locale);
       QMetaObject::invokeMethod(
           this,
           [this, id, values] {
@@ -726,15 +781,15 @@ public:
     if (!file.isLocalFile())
       return id;
     const auto path = file.toLocalFile();
-    inspector.start([this, id, path, details] {
+    inspector.start([this, id, path, details, locale = languages.locale()] {
       QImageReader reader(path);
       const auto format = reader.format();
       const int count =
           (format == "gif" || format == "webp") && reader.supportsAnimation()
               ? reader.imageCount()
               : 0;
-      const auto rows =
-          details ? Metadata::read(path, reader, count) : QVariantList{};
+      const auto rows = details ? Metadata::read(path, reader, count, locale)
+                                : QVariantList{};
       QMetaObject::invokeMethod(
           this,
           [this, id, count, rows] {
@@ -817,17 +872,17 @@ public:
     if (!QDir::isAbsolutePath(path))
       return;
     if (!favorites.set(path, add))
-      emit folderNotice("Не удалось сохранить избранное.");
+      emit folderNotice(tr("Could not save favorites."));
     else
-      emit folderNotice(add ? "Папка добавлена в избранное"
-                            : "Папка убрана из избранного");
+      emit folderNotice(add ? tr("Folder added to favorites")
+                            : tr("Folder removed from favorites"));
     emit navigationChanged();
   }
   Q_INVOKABLE void openFolder(const QString &path) {
     if (scanning || !QDir::isAbsolutePath(path))
       return;
     if (!QFileInfo(path).isDir()) {
-      emit folderNotice("Папка недоступна — " + path);
+      emit folderNotice(tr("Folder unavailable — %1").arg(path));
       return;
     }
     scan(QUrl::fromLocalFile(QDir::cleanPath(path)));
@@ -837,7 +892,7 @@ public:
       return;
     auto target = history.path(i);
     if (!QFileInfo(decodePath(target)).isDir()) {
-      emit folderNotice("Папка недоступна — " + decodePath(target));
+      emit folderNotice(tr("Folder unavailable — %1").arg(decodePath(target)));
       return;
     }
     history.pending = i;
@@ -854,7 +909,7 @@ public:
       visit(i);
       return;
     }
-    emit folderNotice("В этом направлении нет доступных папок.");
+    emit folderNotice(tr("No accessible folders in this direction."));
   }
   void openFromDesktop(const QUrl &url) {
     if (!url.isLocalFile())
@@ -954,7 +1009,7 @@ int main(int argc, char **argv) {
   ViewerApplication app(argc, argv);
   app.setApplicationName("Kadrilux");
   app.setDesktopFileName("io.github.sundagy.Kadrilux");
-  app.setApplicationVersion("0.5.0");
+  app.setApplicationVersion("0.5.1");
   app.setWindowIcon(QIcon(":/desktop/Kadrilux.svg"));
   const auto args = app.arguments();
   auto path = args.value(1);
@@ -969,13 +1024,21 @@ int main(int argc, char **argv) {
   if (!target.isDir() && !target.isFile())
     return 2;
   auto *frames = new FrameProvider;
-  Catalog catalog(*frames);
+  Languages languages;
+  Catalog catalog(*frames, languages);
   QQmlApplicationEngine engine;
+  auto applyLanguage = [&] {
+    engine.setUiLanguage(languages.locale().bcp47Name());
+  };
+  applyLanguage();
+  QObject::connect(&languages, &Languages::choiceChanged, &engine,
+                   applyLanguage);
   engine.addImageProvider("frame", frames);
   // Slide preloading must not invalidate an in-flight request from the viewer.
   engine.addImageProvider("slide", new FrameProvider);
   engine.setInitialProperties(
       {{"catalog", QVariant::fromValue(&catalog)},
+       {"languages", QVariant::fromValue(&languages)},
        {"initialFile", target.isFile() ? target.fileName() : QString()}});
   engine.load(QUrl("qrc:/ui/Main.qml"));
   if (engine.rootObjects().isEmpty())

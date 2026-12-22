@@ -31,15 +31,15 @@ Popup {
     contentItem: Column {
         Shortcut { sequence: "F8"; enabled: options.visible && options.count > 1; autoRepeat: false; onActivated: options.play() }
         spacing: 6
-        Caption { text: "Слайд-шоу"; font.weight: Font.DemiBold; font.pixelSize: 17 }
+        Caption { text: qsTr("Slideshow"); font.weight: Font.DemiBold; font.pixelSize: 17 }
         Caption {
-            text: (options.selectionOnly ? "Выделено файлов — " : "Файлов в сетке — ") + options.count
+            text: (options.selectionOnly ? qsTr("Files selected — %1") : qsTr("Files in view — %1")).arg(options.count)
             font.pixelSize: 13; color: "#555555"
         }
         Rectangle { width: parent.width; height: 1; color: "#cccccc" }
         Item {
             width: parent.width; height: 38
-            Caption { text: "Интервал, сек."; anchors.verticalCenter: parent.verticalCenter }
+            Caption { text: qsTr("Interval (sec)"); anchors.verticalCenter: parent.verticalCenter }
             SpinBox {
                 id: seconds
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -47,32 +47,32 @@ Popup {
                 from: 1; to: 60
                 value: options.settings.slideSeconds
                 onValueModified: options.settings.slideSeconds = value
-                Accessible.name: "Интервал в секундах"
+                Accessible.name: qsTr("Interval in seconds")
             }
         }
         Option {
-            text: "Случайный порядок"
+            text: qsTr("Shuffle")
             checked: options.settings.slideRandom
             onToggled: options.settings.slideRandom = checked
         }
         Option {
-            text: "Плавные переходы"
+            text: qsTr("Fade between slides")
             checked: options.settings.slideFade
             onToggled: options.settings.slideFade = checked
         }
         Option {
-            text: "Повторять показ"
+            text: qsTr("Repeat slideshow")
             checked: options.settings.slideLoop
             onToggled: options.settings.slideLoop = checked
         }
         Caption {
-            text: "Пробел — пауза    ·    Esc — выход"
+            text: qsTr("Space to pause    ·    Esc to exit")
             color: "#555555"; font.pixelSize: 13
         }
         Button {
             id: start
             width: parent.width; height: 34
-            text: "Начать показ   ·   F8"
+            text: qsTr("Start slideshow   ·   F8")
             enabled: options.count > 1
             background: Rectangle { color: start.hovered ? "#404040" : "#606060"; radius: 5 }
             contentItem: Caption {

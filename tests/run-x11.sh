@@ -4,7 +4,7 @@ export KADRILUX_APP=$(realpath "${1:-build/kadrilux}")
 export KADRILUX_RESULTS=$(realpath -m "${2:-build/test-results}")
 mkdir -p "$KADRILUX_RESULTS"
 cd "$(dirname "$0")"
-for suite in scroll table live grid zoom; do
+for suite in scroll table live grid zoom language; do
     tmp=$(mktemp -d)
     trap 'rm -rf -- "$tmp"' EXIT
     env -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CONFIG_HOME -u XDG_CACHE_HOME \

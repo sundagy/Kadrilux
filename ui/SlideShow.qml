@@ -102,7 +102,7 @@ Rectangle {
                     (!settings.slideLoop && (next < 0 || next >= count))) {
                 waiting = false
                 paused = true
-                problem = front ? "Нет других доступных кадров" : "Не удалось открыть изображения"
+                problem = front ? qsTr("No other images available") : qsTr("Could not open the images")
                 return
             }
             request(next)
@@ -242,23 +242,23 @@ Rectangle {
         Row {
             id: buttons
             x: 8; y: 7; spacing: 2
-            Control { text: "←"; enabled: show.canBack; Accessible.name: "Предыдущий кадр"; onClicked: show.advance(-1) }
-            Control { text: show.paused ? "▶" : "Ⅱ"; Accessible.name: show.paused ? "Продолжить" : "Пауза"; onClicked: show.togglePause() }
-            Control { text: "→"; enabled: show.canNext; Accessible.name: "Следующий кадр"; onClicked: show.advance(1) }
+            Control { text: "←"; enabled: show.canBack; Accessible.name: qsTr("Previous slide"); onClicked: show.advance(-1) }
+            Control { text: show.paused ? "▶" : "Ⅱ"; Accessible.name: show.paused ? qsTr("Resume") : qsTr("Pause"); onClicked: show.togglePause() }
+            Control { text: "→"; enabled: show.canNext; Accessible.name: qsTr("Next slide"); onClicked: show.advance(1) }
         }
         Text {
             anchors { left: buttons.right; leftMargin: 12; right: stop.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
             color: "#ffffff"; font.pixelSize: 14
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
-            text: show.problem || (show.position < 0 ? "Загрузка…" :
+            text: show.problem || (show.position < 0 ? qsTr("Loading…") :
                   (show.position+1) + " / " + show.count + "    " +
                   decodeURIComponent(show.slides[show.position].toString().split("/").pop()))
         }
         Control {
             id: stop
             anchors.right: parent.right; anchors.rightMargin: 8; y: 7
-            text: "×"; Accessible.name: "Завершить показ"
+            text: "×"; Accessible.name: qsTr("End slideshow")
             onClicked: show.finished()
         }
     }

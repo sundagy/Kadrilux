@@ -41,12 +41,12 @@ DropArea {
     }
     Zone {
         x: 8; y: 8; width: area.width-16; height: area.height*0.72-12
-        caption: "Открыть изображения или папку"
+        caption: qsTr("Open images or a folder")
         active: !area.copying
     }
     Zone {
         x: 8; y: area.height*0.72+4; width: area.width-16; height: area.height-y-8
-        caption: "Копировать изображения в текущую папку…"
+        caption: qsTr("Copy images to the current folder…")
         active: area.copying
     }
 }

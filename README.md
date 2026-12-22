@@ -1,8 +1,10 @@
 # Kadrilux
 
-A local image viewer with a Rust thumbnail worker and a Qt Quick desktop interface. The interface is currently in Russian. [Руководство на русском](docs/ru.md)
+**Kadrilux is a free, open-source alternative to XnView for browsing and organizing local images.** Open a folder, scan thumbnails, check EXIF data and inspect pixels at 100%. Your files stay on your computer. Kadrilux is an independent project licensed under GPL-3.0-or-later.
 
-**[Download the Linux x86-64 preview](https://github.com/sundagy/Kadrilux/releases/tag/v0.5.0-preview.1)** · Standalone Flatpak, installation instructions and SHA-256 checksums. Windows and macOS builds are experimental.
+[Download the Linux preview](https://github.com/sundagy/Kadrilux/releases) · [Руководство на русском](docs/ru.md)
+
+**English and Russian** are built in. Kadrilux follows the system language by default and falls back to English. Choose **View → Language → English** or **Русский** to switch immediately. The choice is saved across launches. Press Esc to get back to the folder if you opened a single image.
 
 ![Thumbnail grid and right-hand preview](docs/gallery.png)
 
@@ -18,14 +20,16 @@ Choose a grid for visual browsing or a sortable table for large folders. Both ke
 
 ## Build
 
-Use a recent stable Rust compiler with Cargo, CMake 3.24+, a C++20 compiler, Qt 6.8+ with Quick, Quick Controls, QML, dialogs, SVG and image plugins, and Exiv2 0.28+. Use a single native architecture across all tools. QML files are embedded in the executable. Keep the worker next to it.
+The desktop UI uses Qt Quick and C++. A Rust worker generates thumbnails. The Windows and macOS builds are experimental.
+
+Use a recent stable Rust compiler with Cargo, CMake 3.24+, a C++20 compiler, Qt 6.8+ with Quick, Quick Controls, QML, dialogs, SVG, image plugins and Linguist Tools, and Exiv2 0.28+. Use a single native architecture across all tools. QML files are embedded in the executable. Keep the worker next to it.
 
 ### Linux
 
 On Arch Linux install the build dependencies with the package manager.
 
 ```sh
-sudo pacman -S --needed base-devel cmake ninja rust qt6-base qt6-declarative qt6-svg qt6-imageformats exiv2
+sudo pacman -S --needed base-devel cmake ninja rust qt6-base qt6-declarative qt6-tools qt6-svg qt6-imageformats exiv2
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 4
 ./build/kadrilux ~/Pictures
@@ -62,6 +66,14 @@ python3 tests/smoke.py build/Kadrilux.app/Contents/MacOS/Kadrilux
 
 The local signature is for development. Native macOS testing and distribution signing are pending.
 
+## Translations
+
+English is the source language. Use Qt Linguist to edit [the Russian catalog](i18n/kadrilux_ru.ts). After changing interface text, run the following command and translate new entries before building. CMake compiles the catalog and embeds it in the application.
+
+```sh
+lupdate ui -locations none -source-language en -target-language ru -ts i18n/kadrilux_ru.ts
+```
+
 ## Tests
 
 ```sh
@@ -70,11 +82,11 @@ python3 tests/smoke.py build/kadrilux
 bash tests/run-x11.sh build/kadrilux
 ```
 
-The Linux UI suite uses Xvfb, xdotool, dbus-run-session, Noto Sans and Python with Pillow. It creates a new temporary profile for each test. Pixel checks assume 100% scaling. The smoke test opens a generated PNG in a directory with a Unicode name. Set `-DKADRILUX_PORTABLE_WATCH=ON` to exercise the Qt folder watcher on Linux.
+The Linux UI suite uses Xvfb, xdotool, dbus-run-session, Noto Sans and Python with Pillow. It creates a new temporary profile for each test. Pixel checks assume 100% scaling. The language test switches between Russian and English, checks the table and properties panel, and restarts the viewer in a temporary profile. The smoke test opens a generated PNG in a directory with a Unicode name. Set `-DKADRILUX_PORTABLE_WATCH=ON` to exercise the Qt folder watcher on Linux.
 
 ## Local data
 
-Thumbnails are cached locally with a soft limit of 512 MiB. Cached previews can outlive originals. The cache is under `$XDG_CACHE_HOME/kadrilux/thumbs-v1` (normally `~/.cache` as the base), `%LOCALAPPDATA%/kadrilux/thumbs-v1` or `~/Library/Caches/kadrilux/thumbs-v1`. Window settings and favorites are stored in the Kadrilux directory under Qt's generic state location. If external changes are missed, use F5. Linux uses inotify. Other platforms use Qt directory notifications and may miss in-place file changes.
+Thumbnails are cached locally with a soft limit of 512 MiB. Cached previews can outlive originals. The cache is under `$XDG_CACHE_HOME/kadrilux/thumbs-v1` (normally `~/.cache` as the base), `%LOCALAPPDATA%/kadrilux/thumbs-v1` or `~/Library/Caches/kadrilux/thumbs-v1`. Window settings, language and favorites are stored in the Kadrilux directory under Qt's generic state location. If external changes are missed, use F5. Linux uses inotify. Other platforms use Qt directory notifications and may miss in-place file changes.
 
 ## Distribution
 

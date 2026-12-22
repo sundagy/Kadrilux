@@ -9,7 +9,9 @@
   <developer id="io.github.sundagy"><name>Kadrilux contributors</name></developer>
   <launchable type="desktop-id">io.github.sundagy.Kadrilux.desktop</launchable>
   <description>
-    <p>Browse local folders in a thumbnail grid or a detailed table with a preview of the selected image. Use pixel zoom, read EXIF metadata or play a slideshow. The interface is currently in Russian.</p>
+    <p>Kadrilux is a free, open-source alternative to XnView for browsing and organizing images. Switch between English and Russian in the View menu.</p>
+    <p xml:lang="ru">Kadrilux — открытая альтернатива XnView для просмотра и сортировки изображений. Выбирайте русский или английский язык в меню «Вид».</p>
+    <p>Browse local folders in a thumbnail grid or a sortable table with a preview of the selected image. Inspect pixels, read EXIF metadata or play a slideshow.</p>
     <p xml:lang="ru">Открывайте папки в виде сетки миниатюр или таблицы с предпросмотром выбранного файла. Увеличивайте снимки до отдельных пикселей, изучайте EXIF и запускайте слайд-шоу.</p>
   </description>
   <url type="homepage">https://github.com/sundagy/Kadrilux</url>
@@ -30,5 +32,13 @@
   <provides><binary>kadrilux</binary></provides>
   <supports><control>keyboard</control><control>pointing</control></supports>
   <content_rating type="oars-1.1"/>
-  <releases><release version="0.5.0" type="development" date="2026-12-22"/></releases>
+  <releases>
+    <release version="0.5.1" type="development" date="2026-12-22">
+      <description>
+        <p>Switch between English and Russian from the View menu.</p>
+        <p xml:lang="ru">В меню «Вид» можно выбрать русский или английский язык.</p>
+      </description>
+    </release>
+    <release version="0.5.0" type="development" date="2026-12-22"/>
+  </releases>
 </component>

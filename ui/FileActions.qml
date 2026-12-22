@@ -14,8 +14,8 @@ Item {
     readonly property string fileName: names[0] || ""
     readonly property bool multiple: count > 1
     readonly property string description: multiple ?
-        "Выбрано файлов — " + count + "\n" + names.slice(0, 3).join("\n") +
-        (count > 3 ? "\n… и ещё " + (count - 3) : "") : fileName
+        qsTr("Files selected — %1").arg(count) + "\n" + names.slice(0, 3).join("\n") +
+        (count > 3 ? "\n" + qsTr("… and %1 more").arg(count - 3) : "") : fileName
     property string operation
     property string message
     property string status
@@ -38,7 +38,7 @@ Item {
             picker.open()
         } else {
             message = kind === "trash" ? description : ""
-            if (kind === "rename") editor.text = multiple ? "Фото" : fileName
+            if (kind === "rename") editor.text = multiple ? qsTr("Photo") : fileName
             prompt.open()
         }
     }
@@ -49,7 +49,7 @@ Item {
     }
     function submit(folder) {
         clearStatus.stop()
-        status = "Выполняется операция…"
+        status = qsTr("Working…")
         busy = true
         catalog.applyFileAction(operation === "import" ? "copy" : operation, folder, editor.text)
     }
@@ -60,7 +60,7 @@ Item {
             actions.busy = false
             actions.names = files
             if (!files.length) {
-                actions.fail("Выделение изменилось или файл недоступен. Выберите файлы заново.")
+                actions.fail(qsTr("The selection changed or a file is unavailable. Select the files again."))
             } else if (actions.pendingKind === "menu") {
                 menu.popup()
             } else actions.choose(actions.pendingKind)
@@ -72,7 +72,7 @@ Item {
             prompt.open()
         }
         function onFileProgress(done) {
-            actions.status = "Выполнено " + done + " из " + actions.count
+            actions.status = qsTr("Completed %1 of %2").arg(done).arg(actions.count)
         }
         function onFileFinished(error) {
             actions.busy = false
@@ -81,8 +81,8 @@ Item {
                 actions.fail(error)
                 return
             }
-            const result = { "import": "Скопировано", copy: "Скопировано", move: "Перемещено",
-                             rename: "Переименовано", trash: "В корзине" }
+            const result = { "import": qsTr("Copied"), copy: qsTr("Copied"), move: qsTr("Moved"),
+                             rename: qsTr("Renamed"), trash: qsTr("Moved to trash") }
             actions.status = result[actions.operation] + " · " +
                     (actions.multiple ? actions.count : actions.operation === "rename" ? editor.text : actions.fileName)
             clearStatus.restart()
@@ -122,18 +122,18 @@ Item {
         modal: true
         dim: false
         background: Rectangle { radius: 6; color: "#eeeeee"; border.color: "#999999" }
-        Entry { text: "Переименовать…"; kind: "rename"; keyHint: "F2" }
-        Entry { text: "Копировать в папку…"; kind: "copy"; keyHint: "Ctrl+Shift+C" }
-        Entry { text: "Переместить в папку…"; kind: "move"; keyHint: "Ctrl+Shift+M" }
+        Entry { text: qsTr("Rename…"); kind: "rename"; keyHint: "F2" }
+        Entry { text: qsTr("Copy to folder…"); kind: "copy"; keyHint: "Ctrl+Shift+C" }
+        Entry { text: qsTr("Move to folder…"); kind: "move"; keyHint: "Ctrl+Shift+M" }
         MenuSeparator { }
-        Entry { text: "В корзину…"; kind: "trash"; keyHint: "Del" }
+        Entry { text: qsTr("Move to trash…"); kind: "trash"; keyHint: "Del" }
     }
     Native.FolderDialog {
         id: picker
         parentWindow: actions.Window.window
-        title: actions.operation === "copy" ? "Копировать в папку" : "Переместить в папку"
-        acceptLabel: actions.operation === "copy" ? "Копировать" : "Переместить"
-        rejectLabel: "Отмена"
+        title: actions.operation === "copy" ? qsTr("Copy to folder") : qsTr("Move to folder")
+        acceptLabel: actions.operation === "copy" ? qsTr("Copy") : qsTr("Move")
+        rejectLabel: qsTr("Cancel")
         onAccepted: actions.submit(selectedFolder)
     }
     Popup {
@@ -160,9 +160,9 @@ Item {
         contentItem: Column {
             spacing: 14
             Text {
-                text: prompt.renaming ? (actions.multiple ? "Общее имя для " + actions.count + " файлов" : "Переименовать файл") :
-                      prompt.importing ? "Копировать в текущую папку?" :
-                      prompt.failed ? "Операция не выполнена" : "Переместить в корзину?"
+                text: prompt.renaming ? (actions.multiple ? qsTr("Base name for %1 files").arg(actions.count) : qsTr("Rename file")) :
+                      prompt.importing ? qsTr("Copy to the current folder?") :
+                      prompt.failed ? qsTr("Operation failed") : qsTr("Move to trash?")
                 color: "#333333"
                 font.pixelSize: 16
                 font.weight: Font.DemiBold
@@ -205,14 +205,14 @@ Item {
                 spacing: 8
                 Button {
                     id: cancel
-                    text: prompt.failed ? "Закрыть" : "Отмена"
+                    text: prompt.failed ? qsTr("Close") : qsTr("Cancel")
                     onClicked: prompt.close()
                     Keys.onReturnPressed: prompt.close()
                 }
                 Button {
                     id: confirm
                     visible: !prompt.failed
-                    text: prompt.renaming ? "Переименовать" : prompt.importing ? "Копировать" : "В корзину"
+                    text: prompt.renaming ? qsTr("Rename") : prompt.importing ? qsTr("Copy") : qsTr("Move to trash")
                     enabled: !prompt.renaming || (editor.text.trim().length > 0 &&
                              editor.text !== actions.fileName && !editor.text.includes("/") &&
                              !editor.text.startsWith("."))

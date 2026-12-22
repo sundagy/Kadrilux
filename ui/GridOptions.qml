@@ -4,6 +4,8 @@ import QtQuick.Controls
 
 Popup {
     id: options
+    required property var languages
+    required property int windowHeight
     required property var catalog
     required property var settings
     required property int columns
@@ -56,21 +58,21 @@ Popup {
         Row {
             spacing: 6
             Choice {
-                text: "Сетка"
+                text: qsTr("Grid")
                 chosen: !options.settings.tableMode
                 ToolTip.visible: hovered
-                ToolTip.text: "Миниатюры · Ctrl+1"
+                ToolTip.text: qsTr("Thumbnails · Ctrl+1")
                 onClicked: options.settings.tableMode = false
             }
             Choice {
-                text: "Таблица"
+                text: qsTr("Table")
                 chosen: options.settings.tableMode
                 ToolTip.visible: hovered
-                ToolTip.text: "Подробности без миниатюр · Ctrl+2"
+                ToolTip.text: qsTr("Details without thumbnails · Ctrl+2")
                 onClicked: options.settings.tableMode = true
             }
         }
-        Heading { text: "Сортировка" }
+        Heading { text: qsTr("Sort by") }
         Flow {
             width: parent.width
             spacing: 6
@@ -78,7 +80,7 @@ Popup {
                 model: [0, 4, 1, 2, 3]
                 Choice {
                     required property int modelData
-                    text: ["Имя", "Дата изменения", "Размер файла", "Разрешение", "Формат"][modelData]
+                    text: [qsTr("Name"), qsTr("Date modified"), qsTr("File size"), qsTr("Resolution"), qsTr("Format")][modelData]
                     width: [86, 126, 155, 155, 92][modelData]
                     chosen: options.settings.orderKey === modelData
                     onClicked: {
@@ -91,7 +93,7 @@ Popup {
         Row {
             spacing: 6
             Repeater {
-                model: ["↑  По возрастанию", "↓  По убыванию"]
+                model: [qsTr("↑  Ascending"), qsTr("↓  Descending")]
                 Choice {
                     required property int index
                     required property string modelData
@@ -108,10 +110,10 @@ Popup {
         Heading {
             visible: !options.settings.tableMode
             width: parent.width
-            text: "Размер миниатюр"
+            text: qsTr("Thumbnail size")
             Text {
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                text: "В ряду — " + options.columns
+                text: qsTr("Per row — %1").arg(options.columns)
                 font.pixelSize: 13; color: "#505050"
             }
         }
@@ -126,15 +128,15 @@ Popup {
                 value: options.settings.thumbStep
                 onMoved: options.settings.thumbStep = Math.round(value)
                 width: 242; height: 31
-                Accessible.name: "Размер миниатюр"
+                Accessible.name: qsTr("Thumbnail size")
             }
             Choice { width: 31; text: "+"; enabled: options.settings.thumbStep < 4; onClicked: options.settings.thumbStep++ }
         }
         Rectangle { visible: !options.settings.tableMode; width: parent.width; height: 1; color: "#cccccc" }
-        Heading { text: "Форматы" }
+        Heading { text: qsTr("Formats") }
         Flickable {
             width: parent.width
-            height: Math.min(114, tags.implicitHeight)
+            height: Math.min(114, tags.implicitHeight, Math.max(34, options.windowHeight - 465))
             contentHeight: tags.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -144,7 +146,7 @@ Popup {
                 width: parent.width - 8
                 spacing: 6
                 Choice {
-                    text: "Все · " + options.catalog.totalCount
+                    text: qsTr("All · %1").arg(options.catalog.totalCount)
                     width: implicitContentWidth + 22
                     chosen: !options.catalog.filter.length
                     onClicked: options.update([])
@@ -164,7 +166,7 @@ Popup {
         Row {
             spacing: 6
             Choice {
-                text: "Сбросить"
+                text: qsTr("Reset")
                 onClicked: {
                     options.settings.thumbStep = 2
                     options.settings.orderKey = 0
@@ -172,7 +174,26 @@ Popup {
                     options.update([])
                 }
             }
-            Choice { text: "Готово"; onClicked: options.close() }
+            Choice { text: qsTr("Done"); onClicked: options.close() }
+        }
+        Row {
+            spacing: 6
+            Heading {
+                text: qsTr("Language")
+                anchors.verticalCenter: parent.verticalCenter
+                width: 72
+            }
+            Repeater {
+                model: ["system", "en", "ru"]
+                Choice {
+                    required property string modelData
+                    text: modelData === "system" ? qsTr("System") :
+                          modelData === "en" ? "English" : "Русский"
+                    width: modelData === "system" ? 90 : 68
+                    chosen: options.languages.choice === modelData
+                    onClicked: options.languages.choice = modelData
+                }
+            }
         }
     }
 }
